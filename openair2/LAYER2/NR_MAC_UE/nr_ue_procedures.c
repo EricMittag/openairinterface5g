@@ -1142,6 +1142,21 @@ static int nr_ue_process_dci_dl_10(NR_UE_MAC_INST_t *mac,
 
   dlsch_pdu->n_codewords = 1;
 
+  /* PTRS: TS 38.214 5.1.6.3, not for RA-RNTI, MSGB-RNTI, SI-RNTI and P-RNTI */
+  if (rnti_type == TYPE_C_RNTI_ && dl_dmrs_config && dl_dmrs_config->phaseTrackingRS) {
+    if (set_dl_ptrs_values(dl_dmrs_config->phaseTrackingRS->choice.setup,
+                           dlsch_pdu->number_rbs,
+                           dlsch_pdu->cw_info[0].mcs,
+                           dlsch_pdu->mcs_table,
+                           &dlsch_pdu->PTRSFreqDensity,
+                           &dlsch_pdu->PTRSTimeDensity,
+                           &dlsch_pdu->PTRSPortIndex,
+                           &dlsch_pdu->nEpreRatioOfPDSCHToPTRS,
+                           &dlsch_pdu->PTRSReOffset,
+                           dlsch_pdu->number_symbols))
+      dlsch_pdu->pduBitmap |= 0x1;
+  }
+
   int bw_tbslbrm = current_DL_BWP ? mac->sc_info.dl_bw_tbslbrm : dlsch_pdu->BWPSize;
   dlsch_pdu->tbslbrm = nr_compute_tbslbrm(dlsch_pdu->mcs_table, bw_tbslbrm, 1);
 
